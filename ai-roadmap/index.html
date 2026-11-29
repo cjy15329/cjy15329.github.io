@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="为逆变器可靠性实验室工程师写的 Codex 进阶路线，从可验收的任务到第一个试验报告 Skill。">
+  <title>从会派活到会写 Skill｜AI / Codex 学习路线</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f7fa;
+      --white: #fff;
+      --ink: #18233b;
+      --quiet: #485670;
+      --line: #d7e0ee;
+      --blue: #244bbb;
+      --blue-soft: #eaf0ff;
+      --navy: #101c38;
+      --mint: #b5f7df;
+      --mono: ui-monospace, Consolas, "Microsoft YaHei", monospace;
+      font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+      scroll-padding-top: 1rem;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-size: 1rem; line-height: 1.75; }
+    a { color: var(--blue); text-underline-offset: .22em; }
+    a:hover { text-decoration-thickness: .15em; }
+    :focus-visible { outline: 3px solid #1460cb; outline-offset: 4px; }
+    h1, h2, h3, h4, p, ol, ul, dl, figure, pre { margin: 0; }
+    h1, h2, h3, h4 { line-height: 1.25; }
+    h2 { font-size: clamp(1.75rem, 4.3vw, 2.85rem); letter-spacing: -.035em; }
+    h3 { font-size: clamp(1.16rem, 2.6vw, 1.46rem); letter-spacing: -.02em; }
+    h4 { font-size: 1rem; }
+    li + li { margin-top: .42rem; }
+    ul, ol { padding-inline-start: 1.35rem; }
+    code, pre { font-family: var(--mono); }
+    :not(pre) > code { font-size: .92em; overflow-wrap: anywhere; background: var(--blue-soft); color: #183983; padding: .1em .27em; border-radius: .25rem; }
+    .wrap { width: min(100% - clamp(2rem, 7vw, 7rem), 70rem); margin-inline: auto; }
+    .skip { position: absolute; top: .7rem; left: .7rem; z-index: 1; padding: .5rem 1rem; background: white; transform: translateY(-200%); }
+    .skip:focus { transform: translateY(0); }
+    .hero { background: radial-gradient(ellipse at 90% 10%, #253f79, transparent 62%), var(--navy); color: var(--white); }
+    .hero-grid { display: grid; grid-template-columns: 1.18fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; padding-block: clamp(3.1rem, 8vw, 6.9rem); }
+    .eyebrow, .stage-label { color: var(--blue); font-size: .88rem; font-weight: 750; letter-spacing: .07em; }
+    .hero .eyebrow { color: var(--mint); margin-bottom: .9rem; }
+    h1 { font-size: clamp(3rem, 7.3vw, 5.75rem); line-height: 1.07; letter-spacing: -.06em; }
+    h1 span { display: block; color: var(--mint); }
+    .hero-copy { color: #dbe6ff; max-width: 33rem; font-size: clamp(1rem, 2vw, 1.17rem); margin-top: 1.2rem; }
+    .button { display: inline-block; margin-top: 1.55rem; padding: .62rem 1rem; border-radius: .55rem; background: var(--mint); color: #10263a; font-weight: 750; text-decoration: none; }
+    .button:hover { background: #d0ffeb; text-decoration: underline; }
+    .hero a:focus-visible { outline-color: var(--mint); }
+    .pipeline { border: 1px solid #5b719b; border-radius: 1.05rem; padding: clamp(1rem, 3vw, 1.55rem); background: #122447; min-width: 0; }
+    .pipeline figcaption { color: #c6d5f5; margin-bottom: 1rem; font-size: .9rem; font-weight: 720; }
+    .pipeline ol { padding: 0; list-style: none; }
+    .pipeline li { position: relative; display: grid; grid-template-columns: 2.6rem minmax(0, 1fr); align-items: center; gap: .8rem; margin: 0; padding: .63rem .7rem; border: 1px solid #60769f; border-radius: .55rem; background: #1b3057; }
+    .pipeline li + li { margin-top: .75rem; }
+    .pipeline li + li::before { content: ""; position: absolute; left: 1.9rem; bottom: 100%; height: .8rem; border-left: 2px dotted #99aed9; }
+    .pipeline li:nth-child(2) { border-color: #a4eddb; background: #20475b; }
+    .pipeline li strong, .pipeline li small { display: block; }
+    .pipeline li small { color: #d0ddf6; font-size: .875rem; line-height: 1.45; }
+    .glyph { width: 2.5rem; height: 2.5rem; border-radius: .42rem; background: #dce8ff; display: grid; place-items: center; }
+    .glyph::before { content: ""; width: 1.12rem; height: 1.12rem; border: 2px solid #284f96; border-radius: .16rem; background: repeating-linear-gradient(0deg, #284f96 0 1px, transparent 1px 4px); background-clip: content-box; padding: .16rem; }
+    .glyph.skill { background: var(--mint); }
+    .glyph.skill::before { transform: rotate(45deg); width: .91rem; height: .91rem; border-color: #21576f; background: #21576f; }
+    .glyph.report::before { width: .96rem; height: 1.23rem; }
+    .contents { background: var(--white); border-bottom: 1px solid var(--line); }
+    .contents ul { list-style: none; padding: .55rem 0; display: flex; flex-wrap: wrap; gap: .15rem .45rem; }
+    .contents li { margin: 0; }
+    .contents a { display: block; padding: .45rem .6rem; color: #31446d; font-size: .88rem; font-weight: 720; text-decoration: none; border-radius: .3rem; }
+    .contents a:hover { background: var(--blue-soft); text-decoration: underline; }
+    main { padding-block: clamp(2rem, 5.3vw, 4.5rem); }
+    main > section + section { margin-top: clamp(2.8rem, 7vw, 5.5rem); }
+    .intro { max-width: 53rem; margin-top: .8rem; color: var(--quiet); }
+    .diagnosis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; margin-top: 1.3rem; }
+    .diagnosis > div, .stage-grid > div { padding: 1.1rem; background: var(--white); border: 1px solid var(--line); border-radius: .7rem; }
+    .diagnosis dt, .stage-grid dt { font-weight: 750; }
+    .diagnosis dd, .stage-grid dd { margin: .35rem 0 0; color: var(--quiet); }
+    .section-head { margin-bottom: 1.15rem; }
+    .section-head h2 { margin-top: .35rem; }
+    .stage-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem; }
+    .stage-grid ol, .stage-grid ul { padding-inline-start: 1.15rem; }
+    .stage-grid .gate { border-color: #b8c8f4; background: var(--blue-soft); }
+    .stage-grid .gate dd { color: #263e70; }
+    .automation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .automation-grid .concepts { grid-column: 1 / -1; }
+    .feature { padding: clamp(1.05rem, 4.1vw, 2.7rem); background: var(--white); border: 1px solid #c6d4eb; border-radius: 1.15rem; box-shadow: inset 0 .3rem 0 #3c5dbf; }
+    .feature .stage-grid > div { background: #f7f9ff; }
+    .feature .stage-grid .gate { background: var(--blue-soft); }
+    .chapter { margin-top: clamp(1.9rem, 5vw, 3.1rem); padding-top: clamp(1.35rem, 3vw, 2rem); border-top: 1px solid var(--line); }
+    .chapter h3 + p, .chapter h3 + ol, .chapter h3 + ul { margin-top: .63rem; }
+    .source { margin-top: .7rem; color: var(--quiet); font-size: .88rem; }
+    table { width: 100%; table-layout: fixed; margin-top: 1rem; border: 1px solid var(--line); border-spacing: 0; border-radius: .6rem; text-align: start; overflow: hidden; }
+    caption { text-align: start; font-weight: 750; margin-bottom: .45rem; }
+    th, td { text-align: start; vertical-align: top; overflow-wrap: anywhere; padding: .65rem .7rem; }
+    thead { color: #213f81; background: var(--blue-soft); }
+    tbody td, tbody th { border-top: 1px solid var(--line); }
+    th:first-child { width: 24%; }
+    th:nth-child(2) { width: 34%; }
+    .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); align-items: start; gap: 1rem; margin-top: 1rem; }
+    pre { padding: 1rem; border-radius: .7rem; color: #e6efff; background: var(--navy); white-space: pre-wrap; overflow-wrap: anywhere; font-size: .9rem; line-height: 1.65; tab-size: 2; }
+    .split dl { border-left: 2px solid #dce5fa; padding-left: .9rem; }
+    .split dt { font-weight: 750; }
+    .split dd { margin: .2rem 0 .75rem; color: var(--quiet); }
+    .split dd:last-child { margin-bottom: 0; }
+    .example { margin-top: .9rem; }
+    .example figcaption { margin-bottom: .45rem; color: var(--quiet); font-size: .9rem; }
+    .sample { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .75rem; margin-top: .8rem; }
+    .sample > div { padding: .85rem; border: 1px solid var(--line); border-radius: .65rem; background: #f5f8fe; }
+    .sample p { margin-top: .3rem; }
+    .steps, .priorities, .resources { list-style: none; padding: 0; }
+    .steps { counter-reset: steps; }
+    .steps li { counter-increment: steps; position: relative; padding: .75rem .65rem .75rem 2.8rem; border-bottom: 1px solid var(--line); margin: 0; }
+    .steps li::before { content: counter(steps); position: absolute; left: 0; top: .76rem; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: .4rem; background: var(--blue-soft); color: var(--blue); font-weight: 750; }
+    .steps p { margin-top: .22rem; color: var(--quiet); }
+    .callout { margin-top: .95rem; padding: .85rem 1rem; border-left: .22rem solid #39706a; border-radius: 0 .5rem .5rem 0; background: #e7f6f2; color: #193f40; }
+    .priorities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .priorities li { margin: 0; border: 1px solid var(--line); background: var(--white); padding: .9rem; border-radius: .65rem; }
+    .priorities h4 { margin-top: .4rem; }
+    .priorities p { margin-top: .38rem; color: var(--quiet); }
+    .priority { display: inline-block; color: #17483a; background: #dcf4eb; padding: .15rem .48rem; border-radius: .35rem; font-size: .875rem; font-weight: 750; }
+    .priority.later { color: #6a441f; background: #faedd9; }
+    .priority.read { color: #273e7d; background: var(--blue-soft); }
+    .resources li { display: grid; grid-template-columns: minmax(10rem, 1fr) minmax(0, 2fr); gap: .5rem 1rem; margin: 0; padding: .65rem 0; border-bottom: 1px solid var(--line); }
+    .resources p { color: var(--quiet); }
+    footer { padding-bottom: 2.2rem; }
+    footer a { display: inline-block; padding-block: .3rem; }
+    @media (max-width: 800px) {
+      .hero-grid { gap: 1.5rem; }
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 650px) {
+      .hero-grid, .diagnosis, .split, .sample, .priorities, .resources li { grid-template-columns: 1fr; }
+      .hero-grid { gap: 1.6rem; }
+      .hero-copy { margin-top: .95rem; }
+      .contents ul { gap: .1rem; }
+      .contents a { padding-inline: .4rem; }
+      table { font-size: .9rem; }
+      th, td { padding: .48rem .36rem; }
+      .resources li { gap: .15rem; }
+    }
+  </style>
+</head>
+<body id="top">
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">AI / CODEX 进阶路线</p>
+        <h1>从会派活到<span>会写 Skill</span></h1>
+        <p class="hero-copy">为已经用 Muse 和 Codex 跑通网页交付的逆变器可靠性实验室工程师写，帮你写出可验收的任务单，再做出可复用的试验报告 Skill。</p>
+        <a class="button" href="#skills">看试验报告 Skill</a>
+      </div>
+      <figure class="pipeline">
+        <figcaption>第一个 Skill 的工作流程</figcaption>
+        <ol>
+          <li><span class="glyph" aria-hidden="true"></span><span><strong>原始记录</strong><small>脱敏数据、试验条件、判据</small></span></li>
+          <li><span class="glyph skill" aria-hidden="true"></span><span><strong>报告 Skill</strong><small>核对字段、按模板组织、标出缺项</small></span></li>
+          <li><span class="glyph report" aria-hidden="true"></span><span><strong>待签审初稿</strong><small>数值可追溯，结论由工程师复核</small></span></li>
+        </ol>
+      </figure>
+    </div>
+  </header>
+  <nav class="contents" aria-label="页内目录">
+    <ul class="wrap">
+      <li><a href="#diagnosis">现状</a></li>
+      <li><a href="#foundation">写清任务</a></li>
+      <li><a href="#skills">Skill 专题</a></li>
+      <li><a href="#automation">定时与流水线</a></li>
+      <li><a href="#resources">资源与避坑</a></li>
+    </ul>
+  </nav>
+  <main class="wrap" id="main">
+    <section id="diagnosis" aria-labelledby="diagnosis-title">
+      <h2 id="diagnosis-title">你已经跑通了第一次交付</h2>
+      <p class="intro">你是材料科学与工程出身的逆变器可靠性实验室工程师。写程序主要交给 AI，你负责提需求、动手验证和拍板。平时用手机上的 Muse 查资料、做图、写 SOP 和试验报告模板，也用它设提醒。Windows 上的 Codex 定时接活，已经通过 GitHub 接力跑完一单 AI 资讯网页，经历了审查、返工和 Pages 发布。你会建仓库、看和合并 PR，还自托管了咫尺云端双人聊天应用。</p>
+      <dl class="diagnosis">
+        <div><dt>复用流程</dt><dd>同一类报告还得靠每次重新描述。你需要先学会写、调用和验收一个小 Skill。</dd></div>
+        <div><dt>写出可验收的任务</dt><dd>提示词目前靠感觉。把文件范围、输入和验收证据写清，Muse 和 Codex 才能对同一件事交接。</dd></div>
+        <div><dt>自己维护规则和回退</dt><dd>你看得懂 Muse 维护的 <code>AGENTS.md</code>，分支、PR 和回滚还需要亲手走一遍，才方便自己改规则。</dd></div>
+      </dl>
+    </section>
+
+    <section id="foundation" aria-labelledby="foundation-title">
+      <div class="section-head">
+        <p class="stage-label">阶段一 · 约 1–2 周</p>
+        <h2 id="foundation-title">把活说清楚</h2>
+        <p class="intro">目标是独立写一张小任务单，能在 GitHub 看懂它改了什么，并亲手撤回一次练习提交。</p>
+      </div>
+      <dl class="stage-grid">
+        <div><dt>要学的概念</dt><dd><ul><li>任务单的背景、交付物、范围和可检查的验收标准。</li><li>上下文给相对路径、一份样例、复现步骤和限制。</li><li><code>AGENTS.md</code> 写适用范围、固定文件分工和交付命令。</li><li><code>git status</code> 看当前状态，分支隔离修改，PR 看差异，<code>git revert</code> 用新提交撤回已提交的改动。</li></ul></dd></div>
+        <div><dt>动手作业</dt><dd><ol><li>在二人协同仓库的练习副本给 AI 资讯页写一张任务单，要求修一个演练用的坏链接，并写明改动只涉及哪个页面。</li><li>在练习副本的 <code>AGENTS.md</code> 补一条长期验收规则，例如「静态页验收记录必须包含 390 像素检查」。看规则是否真的反映在记录里。</li><li>预览一次 PR 的文件差异，在练习分支对自己的演练提交执行一次 <code>git revert</code>。</li></ol></dd></div>
+        <div class="gate"><dt>过关标准</dt><dd><ul><li>任务单点名页面路径、目标链接、HTTP 200 和 390 像素无横向溢出。</li><li>能在 PR 上指出改动的文件与验证证据。</li><li>能在提交历史指出原提交和撤回提交，并用文件差异确认链接已恢复。</li></ul></dd></div>
+      </dl>
+      <p class="callout"><strong>用三行写清练习任务。</strong> 背景写「演练版周报有一处来源链接失效」。交付写「只改 <code>ai-weekly/index.html</code> 的这一处链接，目标地址见来源原文」。验收写「目标地址匿名 GET 200，390 像素可阅读，PR 附链接与截图」。</p>
+    </section>
+
+    <section class="feature" id="skills" aria-labelledby="skills-title">
+      <div class="section-head">
+        <p class="stage-label">阶段二 · 约 3–4 周</p>
+        <h2 id="skills-title">做出第一个报告 Skill</h2>
+        <p class="intro">目标是把实验室一种试验的资料整理流程写成 Skill，在新会话里用两份小样本重新生成可复核的报告初稿。</p>
+      </div>
+      <dl class="stage-grid">
+        <div><dt>要学的概念</dt><dd><ul><li>Skill 的用途、触发描述和显式调用。</li><li><code>SKILL.md</code>、仓库目录、可选模板与参考文件。</li><li>输入与输出约定、异常处理、正例和缺项用例。</li></ul></dd></div>
+        <div><dt>动手作业</dt><dd><ul><li>从你最熟的一种逆变器可靠性试验起步，用一页脱敏报告模板和两份虚构记录。</li><li>第一份字段齐全。第二份删去温度单位或判据，把每次返工压到一个规则。</li></ul></dd></div>
+        <div class="gate"><dt>过关标准</dt><dd><ul><li>两个新会话运行同一 Skill，生成相同章节。</li><li>齐全样本的单位和数值都可追溯。缺项样本列出待确认项，受影响的结论留待确认。</li><li>练习仓库 PR 只提交 Skill、脱敏模板和虚构样例。</li></ul></dd></div>
+      </dl>
+
+      <div class="chapter">
+        <h3>什么时候该写 Skill</h3>
+        <p>把 Skill 当作一份给 Codex 用的作业指导书。你写清它在什么情况下上场、手头需要哪些材料、按什么顺序做、交出来怎么查。以后换一份记录，只需给本次的数据和模板版本。Codex 先看到名称和用途描述，选中后才读取完整说明，参考文件可以指明按需读取。</p>
+        <table>
+          <caption>提示词、仓库规则和 Skill 各管什么</caption>
+          <thead><tr><th scope="col">写在哪</th><th scope="col">它管什么</th><th scope="col">你的例子</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">一次性提示词</th><td>本次给出的目标、文件、范围和特例。</td><td>用 <code>demo-a.csv</code> 拟一份草稿，今天先审数据表。</td></tr>
+            <tr><th scope="row"><code>AGENTS.md</code></th><td>仓库内长期生效的协作规矩，Codex 开工时读取适用的文件。</td><td>Muse 写任务，Codex 留执行记录，合并由人拍板。</td></tr>
+            <tr><th scope="row">Skill</th><td>某一类重复任务的具体步骤、模板和自检。</td><td>检查样品、工况和判据，再按报告模板起草并列缺项。</td></tr>
+          </tbody>
+        </table>
+        <p class="source"><a href="https://learn.chatgpt.com/docs/build-skills">OpenAI 官方 Skills 指南</a> · <a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">OpenAI 官方 AGENTS.md 指南</a></p>
+      </div>
+
+      <div class="chapter">
+        <h3>目录里放哪些东西</h3>
+        <div class="split">
+          <pre><code>练习仓库/
+└─ .agents/skills/
+   └─ inverter-test-report/
+      ├─ SKILL.md
+      ├─ references/
+      │  └─ report-template.md
+      └─ assets/
+         ├─ demo-a.csv
+         └─ demo-b.csv</code></pre>
+          <dl>
+            <dt><code>SKILL.md</code> · 必需</dt><dd>两条 <code>---</code> 之间放元数据。<code>name</code> 用短而稳定的名称，<code>description</code> 写明用途和触发范围。正文写输入、步骤、缺项处理、交付物和自检。这些正文标题由你自己定。</dd>
+            <dt><code>references/</code> · 可选</dt><dd>放模板章节和字段口径。正文点明哪一步读哪个文件，例子用的是脱敏模板。</dd>
+            <dt><code>assets/</code> 与 <code>scripts/</code> · 可选</dt><dd>前者可放虚构样本或空白模板。后者适合固定校验，例如 CSV 列名检查。第一版人工核对两张小表就够了，暂时可以省掉脚本。</dd>
+          </dl>
+        </div>
+      </div>
+
+      <div class="chapter">
+        <h3>逆变器可靠性试验报告的 Skill 骨架</h3>
+        <p>把下面的骨架存为 <code>SKILL.md</code>，用你实验室允许带出的一版脱敏模板替换示意章节。第一版只覆盖一种试验。</p>
+        <figure class="example">
+          <figcaption>SKILL.md 示例骨架</figcaption>
+          <pre><code>---
+name: inverter-test-report
+description: 为逆变器可靠性试验整理脱敏数据并生成待复核报告初稿。用于有试验记录和报告模板的起草请求，闲聊、通用 SOP 和正式签审不触发。
+---
+
+# 逆变器可靠性试验报告
+
+## 输入
+- 用户指定的脱敏 CSV、试验条件记录和判据出处。
+- references/report-template.md 和用户指定的模板版本。
+
+## 步骤
+1. 实际打开输入和模板，核对样品编号、工况、单位、实测值和判据。
+2. 把每个实测值与来源文件及行号关联，按模板顺序起草。
+3. 在「待确认」列出空项、单位冲突和缺失的判据版本。
+4. 字段和判据齐全时，按来源做逐项对照，附判据条款。
+   受缺项影响的条目标成「待确认」，正式结论留给工程师签审。
+
+## 输出与自检
+- 生成 report-draft.md，标注「待复核」，保留原始记录。
+- 核对章节次序、样品数量、单位、数据引用和缺项清单。</code></pre>
+        </figure>
+        <div class="sample">
+          <div><h4>虚构输入</h4><p><code>demo-a.csv</code> 第 2 行记录 DEMO-01，环境温度为 45 °C，随附虚构判据 A1。<code>demo-b.csv</code> 删去温度单位和判据出处。</p></div>
+          <div><h4>缺项样本的预期输出</h4><p>「DEMO-01 环境温度 45，单位待确认，来源 demo-b.csv 第 2 行。判据待提供，本项结论待确认。」</p></div>
+        </div>
+      </div>
+
+      <div class="chapter">
+        <h3>从想法到 GitHub 的六步</h3>
+        <ol class="steps">
+          <li><h4>选一个两周内还会做一次的活</h4><p>拿高低温试验报告举例。写下入手材料、报告章节和三个你会抽查的字段。</p></li>
+          <li><h4>写一版小的 <code>SKILL.md</code></h4><p>先把骨架和触发说明抄起来。想由 Codex 起草时，调用内置的 <code>$skill-creator</code>，让它先出只有说明和模板的版本。</p></li>
+          <li><h4>把文件放进仓库的 Skill 目录</h4><p>在练习仓库根目录建 <code>.agents/skills/inverter-test-report/SKILL.md</code>，从该项目开 Codex 会话。个人跨仓库用时可放到 Windows 用户目录下的 <code>.agents\skills</code>。更新后列表没出现时，先核对路径和文件名，再重启 Codex。</p></li>
+          <li><h4>显式选中，再跑完整样本</h4><p>在桌面端 Codex 的输入框键入 <code>$</code>，在弹出的列表选 <code>inverter-test-report</code>，也可先从侧栏 Skills 确认已发现。给它本次文件与模板版本，检查初稿能否从每条关键数值追到原记录。</p></li>
+          <li><h4>跑缺项样本，按失败点修一版</h4><p>开新会话换第二份样本，检查缺单位时是否保留原值并标待确认。再给一个「整理本周资讯」请求，检查这个报告 Skill 会不会被误选。若误选就收紧 <code>description</code>，若输出漏项就改对应步骤，再重跑最小样本。</p></li>
+          <li><h4>开 PR，让新克隆也能跑</h4><p>把 Skill、脱敏模板和虚构样例一起提交，PR 里写下两份输入和预期结果。用新克隆或另一个干净工作区打开仓库，确认能发现 Skill，重跑一次。以后换仓库时可以带上整个目录。</p></li>
+        </ol>
+        <p class="callout"><strong>首次调用可以这样写。</strong> <code>$inverter-test-report</code> 请用 Skill 目录下的 <code>assets/demo-a.csv</code>、其中引用的虚构判据和演练模板 v1 生成 <code>report-draft.md</code>。输出正文后列出待确认字段以及对应原始记录行号。</p>
+      </div>
+
+      <div class="chapter">
+        <h3>接下来三个可练的 Skill</h3>
+        <ul>
+          <li><strong>AI 资讯来源核查。</strong> 输入五条候选，把原始来源、发布日期、产品声明和取舍理由写入一张表，再交给周报网页。</li>
+          <li><strong>试验 SOP 检查清单。</strong> 输入一份脱敏 SOP，按实验室清单定位设备确认、记录字段和异常处理，输出缺项及对应段落。</li>
+          <li><strong>咫尺云端本地验收。</strong> 输入一次小改动的 PR，使用本地测试账号整理双方收发、刷新后历史保留的验收记录。</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="automation" aria-labelledby="automation-title">
+      <div class="section-head">
+        <p class="stage-label">阶段三 · 前两阶段过关后，试跑约 2 周</p>
+        <h2 id="automation-title">让重复工作定时跑起来</h2>
+        <p class="intro">目标是让周报从定时整理到人工审稿走完两轮，并能接住漏跑、重复触发和输入缺失。</p>
+      </div>
+      <dl class="stage-grid automation-grid">
+        <div class="concepts"><dt>要学的概念</dt><dd><ul class="priorities">
+          <li><span class="priority">现在值得学</span><h4>Codex 定时任务</h4><p>在桌面端选项目、保存指令和频率，先用「立即运行」检查一次记录。运行依赖本地项目时，电脑保持开机和联网，桌面应用保持运行。</p></li>
+          <li><span class="priority">现在值得学</span><h4>多任务流水线</h4><p>资料整理、人工审稿、页面更新按顺序交接。每周一期用日期做唯一标识，重跑先看是否已有产物或 PR。</p></li>
+          <li><span class="priority read">了解即可</span><h4>MCP 和插件</h4><p>MCP 让 Codex 调用外部工具和数据。插件可以把 Skill、连接器等装成一包。如果今后经常要读 GitHub 的 PR 状态，可以先试 GitHub 插件的读取能力，按当前需求授权。现在用 Git 和网页已经够练。</p></li>
+          <li><span class="priority later">以后再说</span><h4>多 Agent 协同</h4><p>用 WorkBuddy / CodeBuddy 时接触过三 Agent 思路，可以先沿用 Muse 派单审稿、Codex 执行。等周报收集和链接核对能独立验收、单人串行出现明确瓶颈，再考虑分给不同 Agent 并行。</p></li>
+        </ul></dd></div>
+        <div><dt>动手作业</dt><dd><ol><li>利用 AI 资讯网页做演练。在二人协同仓库练习副本，把「拉候选 → 去重和核对来源 → 草稿 → Muse 审稿 → 更新页面 PR」写成一次接力。</li><li>排一个每周一次的独立练习任务，范围只写周报草稿。工作日电脑开着时试跑，并手动重复同一期。</li><li>在咫尺云端本地练习分支留一张收发验收表，演练一次输入缺失时如何写卡点并交还人工处理。</li></ol></dd></div>
+        <div class="gate"><dt>过关标准</dt><dd><ul><li>首次与重复运行都可追溯，同一期只有一份草稿和一个审查入口。</li><li>能在定时任务历史中指出一次成功和一次中断或缺输入演练，并手动补跑成功。</li><li>能打开草稿核对来源，并用 GitHub PR 展示网页改动。审稿、合并和发布都由人确认。</li></ul></dd></div>
+      </dl>
+      <p class="source"><a href="https://learn.chatgpt.com/docs/automations?surface=app">OpenAI 官方桌面定时任务指南</a> · <a href="https://learn.chatgpt.com/docs/extend/mcp">MCP 指南</a> · <a href="https://developers.openai.com/plugins/concepts/plugins">插件架构</a> · <a href="https://learn.chatgpt.com/docs/agent-configuration/subagents">子 Agent 指南</a></p>
+    </section>
+
+    <section id="resources" aria-labelledby="resources-title">
+      <h2 id="resources-title">资源与避坑</h2>
+      <ul class="resources">
+        <li><a href="https://learn.chatgpt.com/docs/build-skills">OpenAI 官方 Skill 指南</a><p>第一遍只跟着做目录、触发描述和调用。其他能力等你的报告确实用上再查。</p></li>
+        <li><a href="https://learn.chatgpt.com/docs/agent-configuration/agents-md">OpenAI 官方 AGENTS.md 指南</a><p>对照协同仓库读作用范围，再在练习副本单独改一条可验证的规则。</p></li>
+        <li><a href="https://docs.github.com/en/get-started/using-git/about-git">GitHub 官方 Git 指南</a><p>配合 GitHub 的 PR 文档看改动，再用 Git 官方手册撤回练习提交。<br><a href="https://docs.github.com/en/pull-requests/reference/pull-requests">PR 文档</a> · <a href="https://git-scm.com/docs/git-revert">git revert 手册</a></p></li>
+      </ul>
+      <div class="chapter">
+        <h3>按你现在的条件练</h3>
+        <dl class="diagnosis">
+          <div><dt>只能用支付宝付款</dt><dd>前三阶段用现有账号、GitHub 和几份本地样本就能做。真有付费需求时先在官方结算页核对可用支付方式和总价，练习期间不用加购 API 额度或 VPS。</dd></div>
+          <div><dt>电脑关了就补跑</dt><dd>定时排在 Windows 电脑通常开着的时段。漏跑先看历史和当期产物，再从相同输入手动补一次。生产 VPS 继续跑自己的应用，练习在本地做。</dd></div>
+          <div><dt>把 token 花在复核上</dt><dd>一轮只给一个模板和两份短样本。改规则时只重跑相关用例，格式问题先用默认推理，追查判据冲突或跨文件故障时再考虑高推理。</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a href="#top">返回页首</a></footer>
+</body>
+</html>
