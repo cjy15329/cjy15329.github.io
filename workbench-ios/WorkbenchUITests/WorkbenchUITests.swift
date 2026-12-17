@@ -34,6 +34,7 @@ final class WorkbenchUITests: XCTestCase {
         let galleryClose = app.buttons["关闭照片"]
         XCTAssertTrue(galleryClose.waitForExistence(timeout: 8))
         XCTAssertTrue(app.buttons["保存到相册"].exists)
+        XCTAssertTrue(app.images["照片，可双指缩放或轻点两下"].waitForExistence(timeout: 12))
         galleryClose.tap()
 
         let composer = app.descendants(matching: .any)["消息输入框"].firstMatch

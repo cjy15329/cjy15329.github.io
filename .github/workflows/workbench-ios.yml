@@ -4,7 +4,7 @@ on:
     paths: ["workbench-ios/**", ".github/workflows/workbench-ios.yml"]
   workflow_dispatch:
 concurrency:
-  group: workbench-ipa-${{ github.ref }}
+  group: workbench-ipa-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   build:

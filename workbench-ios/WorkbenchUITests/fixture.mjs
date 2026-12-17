@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { mkdtemp } from 'node:fs/promises';
+import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createChatRoom } from '../../workbench-src/server/chatroom/chat.mjs';
@@ -44,7 +44,7 @@ const { token } = await post('api/join', { code });
 await post('api/identity', { name: '测试助理', identityKey: 'simulator-assistant' }, token);
 const photo = await post('api/upload', {
   name: 'fixture.png', type: 'image/png',
-  dataBase64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aJawAAAAASUVORK5CYII=',
+  dataBase64: (await readFile(new URL('../WorkbenchApp/Assets.xcassets/AppIcon.appiconset/Workbench.png', import.meta.url))).toString('base64'),
 }, token);
 await post('api/messages', { clientId: 'fixture-message', dmTo: '', sid: 1, text: '原生聊天验证', attachments: [photo.id] }, token);
 console.log('Workbench test server is ready');

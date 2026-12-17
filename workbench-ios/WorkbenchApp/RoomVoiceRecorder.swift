@@ -59,7 +59,7 @@ struct RoomVoiceRecorder: View {
             guard allowed else { error = "请在设置中允许 Workbench 使用麦克风。"; return }
             let output = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".m4a")
             do {
-                try session.setCategory(.record, mode: .spokenAudio)
+                try session.setCategory(.record, mode: .default)
                 try session.setActive(true)
                 let newRecorder = try AVAudioRecorder(url: output, settings: [
                     AVFormatIDKey: kAudioFormatMPEG4AAC,

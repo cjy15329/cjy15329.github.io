@@ -220,7 +220,9 @@ private struct RoomZoomImage: UIViewRepresentable {
         let doubleTap = UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.doubleTap(_:)))
         doubleTap.numberOfTapsRequired = 2
         view.addGestureRecognizer(doubleTap)
-        view.accessibilityLabel = "照片，可双指缩放或轻点两下"
+        photo.isAccessibilityElement = true
+        photo.accessibilityTraits = .image
+        photo.accessibilityLabel = "照片，可双指缩放或轻点两下"
         return view
     }
 
