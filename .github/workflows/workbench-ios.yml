@@ -38,6 +38,7 @@ jobs:
           xcodebuild -quiet -project workbench-ios/Workbench.xcodeproj -scheme Workbench -configuration Release -sdk iphoneos -derivedDataPath workbench-ios/build CODE_SIGNING_ALLOWED=NO build
           mkdir -p Payload
           cp -r workbench-ios/build/Build/Products/Release-iphoneos/Workbench.app Payload/
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Payload/Workbench.app/Info.plist)" = "2.0"
           /usr/libexec/PlistBuddy -c 'Print :UILaunchScreen' Payload/Workbench.app/Info.plist
           lipo Payload/Workbench.app/Workbench -verify_arch arm64
           test ! -e Payload/Workbench.app/_CodeSignature

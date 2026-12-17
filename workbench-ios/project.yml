@@ -11,6 +11,8 @@ targets:
       path: WorkbenchApp/Info.plist
       properties:
         CFBundleDisplayName: 工作台
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UILaunchScreen:
           UIColorName: LaunchColor
         UIApplicationSceneManifest:
