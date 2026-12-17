@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400">
+<defs>
+ <linearGradient id="sky" x2="1" y2="1"><stop stop-color="#b6dfc9"/><stop offset="1" stop-color="#93c7ac"/></linearGradient>
+ <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".85" fill="#648b74" opacity=".40"/></pattern>
+ <linearGradient id="case" x2="0.8" y2="1"><stop stop-color="#f7f4d7"/><stop offset="1" stop-color="#d9ddbb"/></linearGradient>
+ <linearGradient id="tube" x2=".4" y2="1"><stop stop-color="#35594e"/><stop offset="1" stop-color="#203b35"/></linearGradient>
+ <pattern id="scan" width="8" height="5" patternUnits="userSpaceOnUse"><path d="M0 .6h8" stroke="#a2d7ae" stroke-width=".6" opacity=".24"/></pattern>
+ <pattern id="side" width="4" height="4" patternUnits="userSpaceOnUse"><path d="m0 4 4-4" stroke="#5d866d" stroke-width=".5" opacity=".25"/></pattern>
+</defs>
+<rect width="960" height="400" fill="url(#sky)"/><rect width="960" height="400" fill="url(#dots)"/>
+<g fill="none" stroke="#68987f" stroke-width="1.3" opacity=".56">
+ <path d="M-20 271h1000M-15 305h990M-15 350h990M-15 397h990M130 271 0 389m239-118L98 400m255-129L221 400m254-129L355 400m238-129L508 400m189-129L645 400m176-129L782 400m146-129-7 129"/>
+ <path d="M43 64h119m-119 6h40M790 53h114m-52 6h52" stroke-width="2"/><circle cx="163" cy="64" r="2"/><circle cx="786" cy="53" r="2"/>
+</g>
+<g fill="#f2efd4" opacity=".75"><path d="M91 135h17v-8h22v-7h28v7h17v8h20v5H91Z"/><path d="M718 105h14v-7h14v-7h21v7h19v7h17v5h-85Z"/></g>
+<g stroke="#f4f2d4" fill="none" stroke-width="2.3" stroke-linecap="round" opacity=".9"><path d="M211 81v15m-7-7h15m484 44v12m-5-6h11m-510 66v12m-5-6h11m650-109v8m-4-4h8"/></g>
+<!-- trailing patch cable -->
+<path d="M591 278q59 1 73 26t58 27q29 0 54-12" fill="none" stroke="#6d947c" stroke-width="7" opacity=".4"/>
+<path d="M596 275q57 0 69 26t58 27q29 0 54-12" fill="none" stroke="#355f51" stroke-width="4"/>
+<!-- CRT housing in axonometric projection -->
+<ellipse cx="462" cy="324" rx="243" ry="25" fill="#6a9e80" opacity=".38"/>
+<g stroke="#456753" stroke-width="3.3" stroke-linejoin="round">
+ <path d="m358 268 190 12 45-19 2 13-48 24-191-14Z" fill="#8eac8b"/>
+ <path d="m355 267 48-16 190 11-48 22Z" fill="#d9ddba"/>
+ <path d="m319 107 64-34q9-4 23-3l195 12q15 1 14 15l-4 138q0 10-8 15l-60 34-17-21Z" fill="#9cbea0"/>
+ <path d="m319 107 65-34q9-4 22-3l196 12q10 0 12 7l-72 32Z" fill="#e7e9cc"/>
+ <path d="m550 128 62-32-3 140q0 9-8 12l-57 33Z" fill="url(#side)" stroke="none"/>
+ <path d="M314 119q0-15 14-16l198 11q21 0 21 18l-3 136q0 15-16 15l-198-12q-20-1-20-19Z" fill="url(#case)"/>
+ <path d="M330 137q0-12 12-13l175 10q11 1 11 12l-2 87q0 12-11 12l-176-11q-12-1-11-13Z" fill="#a3b69a"/>
+ <path d="M338 143q0-10 10-10l162 9q10 0 10 11l-1 72q0 10-10 10l-164-10q-10-2-9-11Z" fill="url(#tube)" stroke-width="2"/>
+</g>
+<path d="m342 145 175 9-1 72-176-11Z" fill="url(#scan)"/>
+<!-- Pixel face on the display. -->
+<g fill="#c1e4b4" transform="matrix(1,.056,-.02,1,0,-23)">
+ <path d="M385 164h7v-7h10v7h6v11h-7v-5h-10v5h-6Zm57 0h7v-7h10v7h6v11h-7v-5h-10v5h-6ZM407 185h7v5h23v-5h7v8h-7v5h-23v-5h-7Z"/>
+</g>
+<g fill="#6f917a"><path d="m337 248 49 3v4l-49-3Z"/><path d="m337 255 33 2v3l-33-2Z"/><circle cx="511" cy="261" r="5" fill="#dfc37a" stroke="#68816a" stroke-width="1.6"/></g>
+<g stroke="#63836e" stroke-width="3.4" stroke-linecap="round"><path d="m565 155 33-17m-33 23 33-17m-33 23 33-17m-33 23 33-17m-33 23 33-17m-33 23 33-17"/></g>
+<!-- separate keyboard with raised cream keycaps -->
+<g stroke="#536e59" stroke-width="2.8" stroke-linejoin="round"><path d="m268 305 54-21 207 14 3 15-52 26-210-17Z" fill="#a5bba0"/><path d="m268 305 54-21 204 14-49 25Z" fill="#e1e3c5"/></g>
+<g fill="none" stroke="#899f87" stroke-width="2"><path d="m302 297 190 14m-198-10 189 14m-195-10 187 14"/><path d="m327 290-27 17m50-15-26 17m49-15-26 17m49-15-26 16m49-14-25 16m49-15-25 16m48-14-25 16m47-15-24 16"/></g>
+<!-- desk succulent in earthenware -->
+<ellipse cx="734" cy="289" rx="42" ry="9" fill="#709c80" opacity=".45"/>
+<g stroke="#547761" stroke-width="2.7" stroke-linejoin="round">
+ <path d="M727 246q-25-18-28-51 27 7 33 42-7-37 4-64 18 29 6 62 13-23 31-28-4 22-31 39Z" fill="#80a277"/>
+ <path d="M732 245q-2-24-16-38m19 33 2-51m4 54 23-28" fill="none" stroke="#4a765e" stroke-width="1.9"/>
+ <path d="m703 241 15 42q19 7 37-1l9-40Z" fill="#d8bc8f"/><path d="m702 239 61-2 2 9-61 2Z" fill="#ead4ac"/>
+</g>
+<!-- small desk speaker -->
+<g stroke="#597563" stroke-width="2.5" stroke-linejoin="round">
+ <path d="m201 259 21-13 42 4 1 37-21 13-43-5Z" fill="#a2b8a0"/><path d="m201 259 21-13 42 4-20 13Z" fill="#e5e5c8"/><path d="m201 259 43 4v38l-43-5Z" fill="#dbddbe"/><ellipse cx="222" cy="279" rx="12" ry="13" fill="#849b82"/><ellipse cx="222" cy="279" rx="6" ry="7" fill="#5b7867"/>
+</g>
+</svg>

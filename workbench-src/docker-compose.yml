@@ -1,0 +1,40 @@
+name: personal-lab-workbench
+
+services:
+  workbench:
+    build: .
+    restart: unless-stopped
+    init: true
+    ports:
+      - "${PUBLISH_ADDRESS:-127.0.0.1}:${PUBLISHED_PORT:-3000}:3000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATA_DIR: /app/data
+      ADMIN_USERNAME: "${ADMIN_USERNAME:-}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      SEED_DEMO: "${SEED_DEMO:-0}"
+      COOKIE_SECURE: "${COOKIE_SECURE:-0}"
+      TRUST_PROXY_HOPS: "${TRUST_PROXY_HOPS:-0}"
+      NEWS_ENABLED: "${NEWS_ENABLED:-1}"
+      NEWS_REFRESH_MINUTES: "${NEWS_REFRESH_MINUTES:-30}"
+      NEWS_SOURCES_PATH: "${NEWS_SOURCES_PATH:-}"
+      DASHBOARD_SOURCES_PATH: "${DASHBOARD_SOURCES_PATH:-}"
+      WEB_PUSH_SUBJECT: "${WEB_PUSH_SUBJECT:-}"
+      AGENT_API_BASE: "${AGENT_API_BASE:-}"
+      AGENT_API_KEY: "${AGENT_API_KEY:-}"
+      AGENT_MODEL: "${AGENT_MODEL:-}"
+      CHAT_ROOM_CODE: "${CHAT_ROOM_CODE:-}"
+      CHAT_MEMBER_KEYS: "${CHAT_MEMBER_KEYS:-}"
+      CHAT_DATA_DIR: "${CHAT_DATA_DIR:-}"
+    volumes:
+      - workbench-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  workbench-data:

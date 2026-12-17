@@ -1,0 +1,39 @@
+{
+  "name": "personal-lab-workbench",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12.0 <23" },
+  "scripts": {
+    "build": "vite build --config web/vite.config.js",
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "dev": "node --env-file-if-exists=.env --watch server/index.js",
+    "dev:web": "vite --config web/vite.config.js",
+    "init": "node --env-file-if-exists=.env server/init.js",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^12.4.1",
+    "exceljs": "^4.4.0",
+    "express": "^5.1.0",
+    "fast-xml-parser": "^5.7.0",
+    "libheif-js": "1.23.5",
+    "lucide-vue-next": "^0.577.0",
+    "markdown-it": "^14.1.0",
+    "multer": "^2.1.1",
+    "sharp": "^0.35.6",
+    "vue": "^3.5.26",
+    "web-push": "^3.6.7",
+    "@sasivisvan/glass-morphism": "1.0.2"
+  },
+  "overrides": {
+    "exceljs": { "uuid": "^11.1.1" },
+    "readdir-glob@^3.0.0": { "minimatch": "^11.0.8" }
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.3",
+    "vite": "^7.3.1"
+  }
+}

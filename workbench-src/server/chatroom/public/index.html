@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="theme-color" content="#2c3e49">
+  <title>Muse Chat · 协作聊天室</title>
+  <link rel="icon" href="art/muse.svg">
+  <link rel="stylesheet" href="style.css?v=20261208-imgfix">
+  <script defer src="icons.js?v=20261202-mobile1"></script>
+  <script defer src="app.js?v=20261216-deviceperm3"></script>
+  <script defer src="chat-tools.js?v=20261202-mobile1"></script>
+  <script defer src="workspace-tools.js?v=20261202-mobile1"></script>
+  <script defer src="panels.js?v=20261216-deviceperm3"></script>
+</head>
+<body class="listMode">
+  <header class="global">
+    <div class="brand"><span class="brandmark" data-icon="logo"></span>Muse<span class="brandlight">Chat</span></div>
+    <span class="crumb"><i></i>协作空间</span>
+    <div class="topright"><span id="environment"></span><button id="account" type="button" aria-label="我的身份和头像"></button></div>
+  </header>
+  <div class="app">
+    <nav class="rail" aria-label="工作区导航">
+      <div id="navtop"></div>
+      <button class="navbtn" type="button" data-do="settings" aria-label="设置"><span data-icon="gear"></span><small>设置</small></button>
+    </nav>
+    <aside class="inbox" aria-label="会话列表">
+      <div class="list-heading">
+        <div class="headrow"><h1>会话</h1><button class="iconbtn square" type="button" data-do="contacts" aria-label="发起私聊"><span data-icon="edit"></span></button></div>
+      </div>
+      <label class="searchbox"><span data-icon="search"></span><input id="chatFilter" type="search" aria-label="搜索会话" placeholder="搜索会话" autocomplete="off"><kbd>/</kbd></label>
+      <div id="tabs" class="tabs" aria-label="会话筛选"></div>
+      <div class="chat-inbox-tools">
+        <button type="button" class="soft quick-tool" data-do="chatMentions"><span data-icon="at"></span>提及我的</button>
+        <button type="button" class="soft quick-tool" data-do="wsSaved"><span data-icon="pin"></span>收藏消息</button>
+      </div>
+      <div id="conversations"></div>
+      <div class="inboxbottom"><span class="tinyDot"></span><span id="syncLabel" role="status">连接中</span></div>
+    </aside>
+    <main class="conversation">
+      <header class="chathead">
+        <button class="iconbtn mobileBack" type="button" data-do="back" aria-label="返回会话列表"><span data-icon="back"></span></button>
+        <div id="roomIcon"></div>
+        <div class="roomtext"><h2 id="roomTitle">工作室群聊</h2><small id="roomSub"></small></div>
+        <div class="chattools">
+          <span id="ping" class="ping" aria-label="网络延迟"></span>
+          <button class="iconbtn" type="button" data-do="gsessions" aria-label="群话题"><span data-icon="list"></span></button>
+          <button class="iconbtn" type="button" data-do="search" aria-label="搜索消息"><span data-icon="search"></span></button>
+          <button class="iconbtn" type="button" data-do="details" aria-label="会话详情"><span data-icon="info"></span></button>
+          <button class="iconbtn chatMore" type="button" data-do="chatConversation" aria-label="会话工具"><span data-icon="more"></span></button>
+        </div>
+      </header>
+      <div id="net" hidden role="status">连接中断，发送箱将在重连后补发</div>
+      <div id="pin"></div>
+      <div class="stream" id="stream" tabindex="0" aria-label="聊天消息"></div>
+      <button id="jumpNew" type="button" class="floatbtn" hidden></button>
+      <section class="compose" aria-label="编辑消息">
+        <div id="typing"></div>
+        <div id="context"></div>
+        <div id="uploads"></div>
+        <div class="editor">
+          <div id="suggest"></div>
+          <textarea id="draft" rows="1" maxlength="12000" placeholder="输入消息…" aria-label="消息内容"></textarea>
+          <div class="composebar">
+            <div id="toolrow"></div>
+            <button class="sendBtn" id="send" type="button"><span>发送</span><span data-icon="send"></span></button>
+          </div>
+        </div>
+        <input type="file" multiple id="fileInput" hidden>
+      </section>
+    </main>
+    <aside class="details" id="details" aria-label="会话详情"></aside>
+  </div>
+  <dialog id="sheet"><div id="sheetBody"></div></dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>

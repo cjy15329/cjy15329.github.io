@@ -1,0 +1,5 @@
+:root{color-scheme:light dark;background:light-dark(#f2f2f0,#17191c);color:light-dark(#24272a,#f0f1f0);font-family:system-ui,sans-serif}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;box-sizing:border-box}
+main{max-width:32rem;text-align:center}
+p{line-height:1.6;margin-bottom:1.75rem}
+a{display:inline-block;padding:.65rem 1rem;border-radius:.7rem;border:1px solid currentColor;color:inherit}
