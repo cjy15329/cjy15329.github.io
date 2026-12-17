@@ -1,5 +1,11 @@
 name: Build IPA
-on: [push, workflow_dispatch]
+on:
+  push:
+    paths: ["workbench-ios/**", ".github/workflows/workbench-ios.yml"]
+  workflow_dispatch:
+concurrency:
+  group: workbench-ipa
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: macos-14
