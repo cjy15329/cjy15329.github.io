@@ -1,0 +1,21 @@
+name: Build IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        run: cd workbench-ios && xcodegen generate
+      - name: Build unsigned IPA
+        run: |
+          xcodebuild -project workbench-ios/ Workbench.xcodeproj -scheme Workbench -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir -p Payload
+          cp -r workbench-ios/build/Build/Products/Release-iphoneos/Workbench.app Payload/
+          zip -r Workbench.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Workbench-IPA
+          path: Workbench.ipa
