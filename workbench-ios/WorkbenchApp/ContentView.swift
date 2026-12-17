@@ -8,7 +8,7 @@ struct WebView: UIViewRepresentable {
         config.websiteDataStore = .default()
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.allowsBackForwardNavigationGestures = true
-        webView.load(URLRequest(url: url))
+        webView.load(URLRequest(url: url, cachePolicy: .returnCacheDataElseLoad))
         return webView
     }
     func updateUIView(_ uiView: WKWebView, context: Context) {}
