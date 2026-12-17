@@ -4,6 +4,7 @@
 <dict>
     <key>CFBundleDisplayName</key><string>工作台</string>
     <key>UILaunchStoryboardName</key><string></string>
+    <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
     <key>UIApplicationSceneManifest</key>
     <dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>
 </dict>

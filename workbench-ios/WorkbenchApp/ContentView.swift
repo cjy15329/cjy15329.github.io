@@ -17,6 +17,6 @@ struct WebView: UIViewRepresentable {
 struct ContentView: View {
     var body: some View {
         WebView(url: URL(string: "https://43.142.118.98:8444/roomchat")!)
-            .ignoresSafeArea(edges: .bottom)
+            .ignoresSafeArea()
     }
 }
