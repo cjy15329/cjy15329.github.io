@@ -4,24 +4,46 @@ on:
     paths: ["workbench-ios/**", ".github/workflows/workbench-ios.yml"]
   workflow_dispatch:
 concurrency:
-  group: workbench-ipa
+  group: workbench-ipa-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-15-intel
+    timeout-minutes: 22
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          archive="$RUNNER_TEMP/xcodegen.zip"
+          curl --fail --location --silent --show-error --retry 2 --connect-timeout 15 --max-time 120 \
+            --output "$archive" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $archive" | shasum -a 256 -c
+          unzip -q "$archive" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Select Xcode
+        run: |
+          python3 - <<'PY' >> "$GITHUB_ENV"
+          from pathlib import Path
+          import re
+          choices = [(tuple(map(int, re.findall(r"\d+", p.stem))), p) for p in Path("/Applications").glob("Xcode_*.app") if re.fullmatch(r"Xcode_\d+(?:\.\d+)*", p.stem)]
+          if choices:
+              print(f"DEVELOPER_DIR={max(choices)[1]}/Contents/Developer")
+          PY
       - name: Generate project
         run: cd workbench-ios && xcodegen generate
       - name: Build unsigned IPA
         run: |
-          xcodebuild -project workbench-ios/Workbench.xcodeproj -scheme Workbench -configuration Release -sdk iphoneos -derivedDataPath workbench-ios/build CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -quiet -project workbench-ios/Workbench.xcodeproj -scheme Workbench -configuration Release -sdk iphoneos -derivedDataPath workbench-ios/build CODE_SIGNING_ALLOWED=NO build
           mkdir -p Payload
           cp -r workbench-ios/build/Build/Products/Release-iphoneos/Workbench.app Payload/
-          zip -r Workbench.ipa Payload
+          /usr/libexec/PlistBuddy -c 'Print :UILaunchScreen' Payload/Workbench.app/Info.plist
+          lipo -verify_arch arm64 Payload/Workbench.app/Workbench
+          test ! -e Payload/Workbench.app/_CodeSignature
+          zip -q -r Workbench.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
           name: Workbench-IPA
           path: Workbench.ipa
+          if-no-files-found: error
