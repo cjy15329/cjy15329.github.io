@@ -41,7 +41,16 @@ final class RoomStore: ObservableObject {
         let prefs = UserDefaults.standard
         let deviceID = prefs.string(forKey: "room.device") ?? UUID().uuidString
         prefs.set(deviceID, forKey: "room.device")
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["WORKBENCH_SIMULATOR_FIXTURE"] == "1" {
+            token = nil
+            api = RoomAPI(base: URL(string: "http://localhost:48127/roomchat/")!, deviceID: deviceID)
+        } else {
+            api = RoomAPI(deviceID: deviceID)
+        }
+        #else
         api = RoomAPI(deviceID: deviceID)
+        #endif
         images.totalCostLimit = 40 * 1024 * 1024
     }
 

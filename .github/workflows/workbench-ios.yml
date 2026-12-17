@@ -39,7 +39,7 @@ jobs:
           mkdir -p Payload
           cp -r workbench-ios/build/Build/Products/Release-iphoneos/Workbench.app Payload/
           /usr/libexec/PlistBuddy -c 'Print :UILaunchScreen' Payload/Workbench.app/Info.plist
-          lipo -verify_arch arm64 Payload/Workbench.app/Workbench
+          lipo Payload/Workbench.app/Workbench -verify_arch arm64
           test ! -e Payload/Workbench.app/_CodeSignature
           zip -q -r Workbench.ipa Payload
       - uses: actions/upload-artifact@v4
@@ -47,3 +47,35 @@ jobs:
           name: Workbench-IPA
           path: Workbench.ipa
           if-no-files-found: error
+      - name: Verify native chat on iPhone 16 Pro Max
+        run: |
+          runtime=$(xcrun simctl list runtimes --json | python3 -c 'import json, sys; choices=[r for r in json.load(sys.stdin)["runtimes"] if r["identifier"].startswith("com.apple.CoreSimulator.SimRuntime.iOS-") and r["isAvailable"]]; print(max(choices, key=lambda r: tuple(map(int, r["version"].split("."))))["identifier"])')
+          device=$(xcrun simctl create "Workbench iPhone 16 Pro Max" com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro-Max "$runtime")
+          xcrun simctl boot "$device"
+          node workbench-ios/WorkbenchUITests/fixture.mjs > "$RUNNER_TEMP/workbench-fixture.log" 2>&1 &
+          fixture=$!
+          trap 'kill "$fixture" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if grep -q 'Workbench test server is ready' "$RUNNER_TEMP/workbench-fixture.log"; then break; fi
+            if ! kill -0 "$fixture" 2>/dev/null; then cat "$RUNNER_TEMP/workbench-fixture.log"; exit 1; fi
+            sleep 1
+          done
+          grep -q 'Workbench test server is ready' "$RUNNER_TEMP/workbench-fixture.log"
+          xcodebuild -quiet -project workbench-ios/Workbench.xcodeproj -scheme Workbench \
+            -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/workbench-smoke.xcresult" test
+      - name: Export simulator verification
+        if: always()
+        run: |
+          result="$RUNNER_TEMP/workbench-smoke.xcresult"
+          if [[ -d "$result" ]]; then
+            xcrun xcresulttool export attachments --path "$result" --output-path "$RUNNER_TEMP/workbench-smoke"
+          fi
+      - name: Upload simulator screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Workbench-iPhone-16-Pro-Max
+          path: |
+            ${{ runner.temp }}/workbench-smoke/
+            ${{ runner.temp }}/workbench-fixture.log
