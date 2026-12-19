@@ -202,7 +202,7 @@ function media(a){
 }
 function readMarkup(m){
   if(m.temp)return m.outboxStatus==='sending'?'发送中…':m.outboxStatus==='failed'?'发送失败':'等待发送';
-  return m.recalled?'':m.reads.length?'已读 '+m.reads.map(n=>avatar(n,15)).join(''):'未读';
+  return m.recalled?'':m.reads.length?'已读 '+m.reads.map(n=>'<span class="readperson">'+avatar(n,23)+'<span class="readname">'+E(n)+'</span></span>').join(''):'未读';
 }
 function mentionsMe(text){const t=text.match(/@[^\s@，。！？、：；,.!?]+/g)||[];return t.includes('@'+me)||t.includes('@所有人')}
 function msgMarkup(m){
