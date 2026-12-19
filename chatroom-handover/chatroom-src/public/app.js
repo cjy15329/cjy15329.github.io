@@ -224,7 +224,7 @@ function msgMarkup(m){
   const edited=m.version>1&&!m.poll?'<time>已编辑 v'+m.version+'</time>':'';
   const body=m.recalled?'消息已撤回':quote+workspaceTools.forwardMarkup(m)+rich(m.text,true)
     +workspaceTools.pollMarkup(m)+m.attachments.map(media).join('');
-  return '<button class="avatarButton" data-do="author" data-name="'+E(m.author)+'" aria-label="'+E(m.author)+' 的操作">'+avatar(m.author,54)
+  return '<button class="avatarButton" data-do="author" data-name="'+E(m.author)+'" aria-label="'+E(m.author)+' 的操作">'+avatar(m.author,32)
     +'</button><div class="msgcol"><div class="msgmeta"><b>'+E(m.author)+'</b>'
     +(getPerson(m.author)?.avatar&&m.author!=='我'&&m.author!==me?'<span class="minitag">AI</span>':'')
     +'<time>'+clockSec(m.time)+'</time>'+edited+saved+'</div><div class="bubble" '

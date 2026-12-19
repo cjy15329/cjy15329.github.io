@@ -874,15 +874,15 @@ body.dark,.dark body{background:linear-gradient(140deg,#1b2530,#131a22 55%,#0f14
 .readperson{display:inline-flex;align-items:center;gap:4px}
 .readname{font-size:12px;color:var(--muted)}
 
-/* 2026-12-19: 聊天消息头像放大50% 36->54，已读头像23不变 */
-.message .avatarButton{min-width:54px;min-height:54px;flex-shrink:0}
-.message .avatarButton .avatar{--av:54px!important;font-size:20px}
-.msgcol{max-width:min(calc(100% - 66px),740px)}
+/* 2026-12-19: 聊天消息头像缩小40% 54->32，已读头像23不变 */
+.message .avatarButton{min-width:32px;min-height:32px;flex-shrink:0}
+.message .avatarButton .avatar{--av:32px!important;font-size:13px}
+.msgcol{max-width:min(calc(100% - 44px),740px)}
 @media (max-width:720px),(max-width:920px) and (max-height:500px) and (pointer:coarse){
   .message{gap:5px}
-  .message .avatarButton{min-width:54px;min-height:54px}
-  .message .avatarButton .avatar{--av:54px!important}
-  .msgcol{max-width:min(calc(100% - 62px),560px)}
+  .message .avatarButton{min-width:32px;min-height:32px}
+  .message .avatarButton .avatar{--av:32px!important}
+  .msgcol{max-width:min(calc(100% - 40px),560px)}
 }
 
 /* 2026-12-19: 列表行颜色修复——未点击所有行同色，点击按压才加深；
@@ -917,3 +917,7 @@ body.dark,.dark body{background:linear-gradient(140deg,#1b2530,#131a22 55%,#0f14
   .chatrow.active:hover{background:rgba(31,90,140,.06)}
 }
 #conversations{will-change:scroll-position;-webkit-overflow-scrolling:touch}
+
+/* 2026-12-19: 自己发出的气泡淡绿色 */
+.message.own .bubble{background:#cdeecd}
+.dark .message.own .bubble{background:#1e4630}
