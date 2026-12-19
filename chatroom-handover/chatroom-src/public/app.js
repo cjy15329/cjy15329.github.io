@@ -1,9 +1,9 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const E=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const emoji=['👍','💚','✨','🎉','❤️','😂','👀','🙌','🤔','🔥','✅','👏'];
+const emoji=['👌','👍','💚','✨','🎉','❤️','😂','👀','🙌','🤔','🔥','✅','👏'];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('muse.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('muse.'+k,JSON.stringify(v))}catch{}}};
-let token=store.get('token',''),me='',demo=false,people=[],tasks=[],pins={},statuses={},cursor=0,room='',filter='all',failures=0,epoch=0,gsessions={current:1,list:[]},viewSid=null;
+let token=store.get('token',''),me='',demo=false,people=[],tasks=[],pins={},statuses={},cursor=0,room='',filter='all',failures=0,epoch=0,gsessions={current:1,list:[]},viewSid=null,hiddenConvs=[];
 let divider,showCount=120,forceMention=false,mentionIndex=0,soundContext,toastTimer,readTimer,lastTyping=0,recording;
 const messages=new Map(),pending=new Map(),drafts=new Map(), arts=new Set(['muse','nova','orbit','me']);
 const settings=store.get('settings',{theme:'light',background:'green',size:'normal',accent:'green',sound:true,soundAll:false,keywords:'',answerMode:'chart',soundStyle:'chime'});
@@ -149,24 +149,23 @@ function renderList(force=false){
     if(message.author!==me&&!message.recalled&&!message.reads.includes(me))summary.n++;
     summaries.set(to,summary);
   }
-  const rows=['',...(cx&&(cx.members||[]).includes(me)?['__codex__']:[]),...(sharedTopic()?['__shared__']:[]),...people.filter(p=>p.name!==me).map(p=>p.name).sort((a,b)=>(summaries.get(b)?.last?.time||0)-(summaries.get(a)?.last?.time||0))];
+  const rows=['',...(cx&&(cx.members||[]).includes(me)?['__codex__']:[]),...(sharedTopic()?['__shared__']:[]),...people.filter(p=>p.name!==me&&!hiddenConvs.includes(p.name)).map(p=>p.name).sort((a,b)=>(summaries.get(b)?.last?.time||0)-(summaries.get(a)?.last?.time||0))];
   const data=rows.map(to=>{
     const pref=chatTools.preferences(to);
     const draft=chatTools.draftText(to==='__codex__'||to==='__shared__'?'':to,to==='__codex__'?cx?.id:to==='__shared__'?sharedTopic()?.id:gsessions.current).trim();
     return {to,last:null,n:0,...summaries.get(to),online:getPerson(to)?.online,pref,draft};
   });
-  const sig=JSON.stringify([room,q,filter,data.map(d=>[d.to,d.last?.id,d.last?.version,d.last?.recalled,d.n,d.online,d.pref,d.draft])]);
+  const sig=JSON.stringify([room,q,filter,hiddenConvs,data.map(d=>[d.to,d.last?.id,d.last?.version,d.last?.recalled,d.n,d.online,d.pref,d.draft])]);
   if(!force&&sig===listSignature)return;listSignature=sig;
   $('tabs').innerHTML=[['all','全部'],['unread','未读'],['group','群聊'],['dm','私聊']].map(([k,v])=>'<button data-do="tab" data-name="'+k+'" class="'+(filter===k?'active':'')+'" aria-pressed="'+(filter===k)+'">'+v+'</button>').join('');
   const visible=data.filter(({to,last,n,pref,draft})=>!(filter==='group'&&to&&to!=='__codex__'&&to!=='__shared__'||filter==='dm'&&(!to||to==='__codex__'||to==='__shared__')||filter==='unread'&&!n&&!pref.unread)
     && (!q||[labelRoom(to),preview(last),draft].some(value=>value.toLowerCase().includes(q))));
-  const row=({to,last,n,pref,draft})=>'<div class="chatrowWrap"><button class="chatrow'+((to==='__codex__'?!room&&viewSid===cx?.id:to==='__shared__'?!room&&viewSid===sharedTopic()?.id:room===to&&!(to===''&&(viewSid===cx?.id||viewSid===sharedTopic()?.id)))?' active':'')+'" '+(to==='__codex__'?'data-do="gtopic" data-id="'+cx.id+'"':to==='__shared__'?'data-do="gtopic" data-id="'+sharedTopic().id+'"':'data-do="room" data-name="'+E(to)+'"')+'>'+roomAvatar(to)
+  const row=({to,last,n,pref,draft})=>'<button class="chatrow'+((to==='__codex__'?!room&&viewSid===cx?.id:to==='__shared__'?!room&&viewSid===sharedTopic()?.id:room===to&&!(to===''&&(viewSid===cx?.id||viewSid===sharedTopic()?.id)))?' active':'')+'" '+(to==='__codex__'?'data-do="gtopic" data-id="'+cx.id+'"':to==='__shared__'?'data-do="gtopic" data-id="'+sharedTopic().id+'"':'data-do="room" data-name="'+E(to)+'"')+'>'+roomAvatar(to)
     +'<span class="rowmain"><span class="rowtop"><strong>'+E(labelRoom(to))+'</strong>'
     +(last?'<time>'+previewTime(last.time)+'</time>':'')+'</span><span class="previewtext">'
     +(draft?'<span class="chat-draft">草稿</span> '+E(draft):E(preview(last)))+'</span></span>'
     +(pref.mute?'<span class="chat-preference" aria-label="已静音">'+icon('bell',13)+'</span>':'')
-    +(n?'<span class="count" aria-label="'+n+' 条未读">'+n+'</span>':pref.unread?'<span class="count" aria-label="标为未读">•</span>':'')+'</button>'
-    +(to&&to!=='__codex__'&&to!=='__shared__'&&me==='我'?'<button type="button" class="chatrowDel" data-do="delConvAsk" data-name="'+E(to)+'" aria-label="删除与 '+E(to)+' 的会话" title="删除会话">'+icon('trash',16)+'</button>':'')+'</div>';
+    +(n?'<span class="count" aria-label="'+n+' 条未读">'+n+'</span>':pref.unread?'<span class="count" aria-label="标为未读">•</span>':'')+'</button>';
   const stars=visible.filter(d=>d.pref.star),rest=visible.filter(d=>!d.pref.star);
   const section=(title,items)=>items.length?'<div class="sectionlabel">'+title+'</div>'+items.map(row).join(''):'';
   const html=section('常用会话',stars)+section('最近会话',rest);
@@ -287,7 +286,7 @@ function statusRows(){
 }
 function renderSide(force=false){const files=roomFiles(room),ct=codexTopic(),p=room?people.filter(p=>[me,room].includes(p.name)):(!room&&viewSid===ct?.id?people.filter(p=>(ct.members||[]).includes(p.name)):!room&&viewSid===sharedTopic()?.id?people:people.filter(p=>p.name!=='Codex'));
   const sig=JSON.stringify([room,p.map(x=>[x.name,x.online]),tasks,files.map(f=>f.id),statuses]);if(!force&&sig===sideSignature)return;sideSignature=sig;
-  $('details').innerHTML='<section><div class="sideTitle"><h3>会话详情</h3>'+icon('info',16)+'</div><p class="fine">'+(room?'私聊 · 仅会话双方可见':'工作室群聊 · 团队共享空间')+'</p></section><section><div class="sideTitle"><h3>成员</h3><small>'+p.length+'</small></div>'+p.map(x=>memberRow(x)).join('')+'</section><section><div class="sideTitle"><h3>Muse 状态</h3><small>任务与排队</small></div>'+statusRows()+'</section><section><div class="sideTitle"><h3>协作任务</h3><button class="miniLink" data-do="tasks">查看全部</button></div>'+tasks.slice(0,3).map(t=>'<button class="taskMini" data-do="task" data-id="'+E(t.id)+'">'+icon(t.status==='已完成'?'check':'tasks',16)+'<span><b>'+E(t.title)+'</b><small>'+E(t.status)+' · '+E(t.assignee)+'</small></span></button>').join('')+(!tasks.length?'<p class="fine">暂无任务</p>':'')+'</section><section><div class="sideTitle"><h3>共享文件</h3><button class="miniLink" data-do="files">查看全部</button></div>'+(files[0]&&guessType(files[0])==='image'?'<button class="coverMini" data-do="media" data-file="'+E(files[0].id)+'"><img loading="lazy" src="'+E(fileHref(files[0]))+'" alt="'+E(files[0].name)+'"></button>':'<p class="fine">'+files.length+' 个文件</p>')+'</section>';
+  $('details').innerHTML='<section><div class="sideTitle"><h3>会话详情</h3>'+icon('info',16)+'</div><p class="fine">'+(room?'私聊 · 仅会话双方可见':'工作室群聊 · 团队共享空间')+'</p>'+(room&&me==='我'?'<div class="actions">'+bt('delConvAsk','trash','删除会话','data-name="'+E(room)+'"')+'</div>':'')+'</section><section><div class="sideTitle"><h3>成员</h3><small>'+p.length+'</small></div>'+p.map(x=>memberRow(x)).join('')+'</section><section><div class="sideTitle"><h3>Muse 状态</h3><small>任务与排队</small></div>'+statusRows()+'</section><section><div class="sideTitle"><h3>协作任务</h3><button class="miniLink" data-do="tasks">查看全部</button></div>'+tasks.slice(0,3).map(t=>'<button class="taskMini" data-do="task" data-id="'+E(t.id)+'">'+icon(t.status==='已完成'?'check':'tasks',16)+'<span><b>'+E(t.title)+'</b><small>'+E(t.status)+' · '+E(t.assignee)+'</small></span></button>').join('')+(!tasks.length?'<p class="fine">暂无任务</p>':'')+'</section><section><div class="sideTitle"><h3>共享文件</h3><button class="miniLink" data-do="files">查看全部</button></div>'+(files[0]&&guessType(files[0])==='image'?'<button class="coverMini" data-do="media" data-file="'+E(files[0].id)+'"><img loading="lazy" src="'+E(fileHref(files[0]))+'" alt="'+E(files[0].name)+'"></button>':'<p class="fine">'+files.length+' 个文件</p>')+'</section>';
 }
 let notifyTimer;
 function alertMessage(m){
@@ -309,7 +308,7 @@ function integrate(update,full=false){
     gsessions=update.gsessions;
     if(viewSid!=null&&!gsessions.list.some(topic=>topic.id===viewSid))viewSid=null;
   }
-  if(update.deviceRetention!=null)deviceRetention=update.deviceRetention;
+  if(update.deviceRetention!=null)deviceRetention=update.deviceRetention;if(Array.isArray(update.hiddenConvs))hiddenConvs=update.hiddenConvs;
   if(update.people)people=update.people;if(update.tasks)tasks=update.tasks;if(update.pins)pins=update.pins;if(update.statuses)statuses=update.statuses;cursor=update.cursor??cursor;
   if(!me)return;
   const topicChanged=oldScope!==chatTools.scope();
@@ -322,9 +321,9 @@ function integrate(update,full=false){
 }
 
 let roomCacheTimer=0;
-function saveRoomCache(){clearTimeout(roomCacheTimer);roomCacheTimer=setTimeout(()=>{try{store.set('roomCache',{token,me,people,pins,gsessions,cursor,messages:allMessages().slice(-300)})}catch{}},800)}
+function saveRoomCache(){clearTimeout(roomCacheTimer);roomCacheTimer=setTimeout(()=>{try{store.set('roomCache',{token,me,people,pins,gsessions,cursor,hiddenConvs,messages:allMessages().slice(-300)})}catch{}},800)}
 function restoreRoomCache(){const c=store.get('roomCache',null);if(!c||!token||c.token!==token||!c.me)return false;
-  me=c.me;people=c.people||[];pins=c.pins||{};gsessions=c.gsessions||gsessions;cursor=c.cursor||0;
+  me=c.me;people=c.people||[];pins=c.pins||{};gsessions=c.gsessions||gsessions;cursor=c.cursor||0;hiddenConvs=Array.isArray(c.hiddenConvs)?c.hiddenConvs:[];
   for(const m of c.messages||[])messages.set(m.id,m);
   document.body.classList.remove('joinMode');openRoom('',{initial:true,inbox:mobileViewport.matches});return true}
 let polling=false,lastPresence=0;

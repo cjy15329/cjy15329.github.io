@@ -28,7 +28,7 @@ function profile(name){
   sheet('成员资料','<div class="hrow">'+avatar(name,55,true)+'<div><h3>'+E(name)+(name===me?'（我）':'')+'</h3><p class="fine">'+E(p.role)+' · '+(p.online?'在线':p.last?'上次 '+previewTime(p.last):'离线')+'</p></div></div><p class="help">可见消息 '+ms.length+' 条'+(p.joined?' · '+dateLabel(p.joined)+'加入':'')+'</p><div class="actions">'+(name===me?bt('swapColor','spark','换头像底色')+bt('switch','logout','切换身份')+bt('settings','gear','设置'):bt('room','chat','打开私聊','data-name="'+E(name)+'"')+(!room?bt('mention','at','在群聊提及','data-name="'+E(name)+'"'):''))+'</div>')
 }
 function contacts(){sheet('发起私聊',names().map(p=>memberRow(p,'room')).join('')||'<p class="empty">其他成员加入后会显示在这里。</p>')}
-function detailsPanel(){const p=room?people.filter(p=>[me,room].includes(p.name)):people;sheet('会话详情','<p class="help">'+E(labelRoom(room))+' · '+(room?'仅会话双方可见':p.length+' 位成员')+'</p><div class="actions">'+bt('tasks','tasks','协作任务')+bt('files','folder','共享文件')+bt('wsSaved','pin','消息收藏')+bt('wsExport','download','导出本会话')+bt('settings','gear','设置')+'</div>'+p.map(x=>memberRow(x)).join('')+'<div class="statusSheet"><h3>Muse 状态</h3>'+statusRows()+'</div>')}
+function detailsPanel(){const p=room?people.filter(p=>[me,room].includes(p.name)):people;sheet('会话详情','<p class="help">'+E(labelRoom(room))+' · '+(room?'仅会话双方可见':p.length+' 位成员')+'</p><div class="actions">'+bt('tasks','tasks','协作任务')+bt('files','folder','共享文件')+bt('wsSaved','pin','消息收藏')+bt('wsExport','download','导出本会话')+bt('settings','gear','设置')+(room&&me==='我'?bt('delConvAsk','trash','删除会话','data-name="'+E(room)+'"'):'')+'</div>'+p.map(x=>memberRow(x)).join('')+'<div class="statusSheet"><h3>Muse 状态</h3>'+statusRows()+'</div>')}
 function reactionPanel(m){
   if(!m||m.system)return;
   if(m.recalled){if(me!=='我')return;sheet('消息操作','<p class="help">这条消息已撤回。</p><div class="menuGrid">'+bt('deleteAsk','trash','删除记录（所有设备同步）','data-id="'+m.id+'"')+'</div>');return}
@@ -234,8 +234,8 @@ case 'soundPreview':playAlertSound();break;
       case 'due':setDue(name);break;
       case 'settings':settingsPanel();break;
       case 'adminPanel':await adminPanel();break;
-      case 'delConvAsk':ask('删除会话','将永久删除你与「'+name+'」私聊的全部消息（服务器同步，所有设备消失），不可恢复。群聊不能这样删。','delConv','data-name="'+E(name)+'"');break;
-      case 'delConv':{const d=await api('conversation/delete',{dmTo:name});closeSheet();if(room===name)openRoom('');await poll();renderList(true);toast('已删除会话，共 '+d.removed+' 条消息');break}
+      case 'delConvAsk':ask('删除会话','将删除你与「'+name+'」的私聊会话：全部消息从服务器永久删除（所有设备同步消失），不可恢复；没有聊天记录也会从列表移除，对方再发消息时会自动回来。','delConv','data-name="'+E(name)+'"');break;
+      case 'delConv':{const d=await api('conversation/delete',{dmTo:name});if(Array.isArray(d.hiddenConvs))hiddenConvs=d.hiddenConvs;else if(!hiddenConvs.includes(name))hiddenConvs.push(name);closeSheet();if(room===name)openRoom('',{inbox:mobileViewport.matches});await poll();renderList(true);toast(d.removed?'已删除会话，共 '+d.removed+' 条消息':'已删除会话');break}
       case 'export':exportPanel();break;
       case 'download':await download(name);break;
       case 'clear':clearPanel();break;
