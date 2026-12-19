@@ -873,3 +873,14 @@ body.dark,.dark body{background:linear-gradient(140deg,#1b2530,#131a22 55%,#0f14
 .readrow .avatar{--av:23px!important;font-size:11px}
 .readperson{display:inline-flex;align-items:center;gap:4px}
 .readname{font-size:12px;color:var(--muted)}
+
+/* 2026-12-19: 聊天消息头像放大50% 36->54，已读头像23不变 */
+.message .avatarButton{min-width:54px;min-height:54px;flex-shrink:0}
+.message .avatarButton .avatar{--av:54px!important;font-size:20px}
+.msgcol{max-width:min(calc(100% - 66px),740px)}
+@media (max-width:720px),(max-width:920px) and (max-height:500px) and (pointer:coarse){
+  .message{gap:5px}
+  .message .avatarButton{min-width:54px;min-height:54px}
+  .message .avatarButton .avatar{--av:54px!important}
+  .msgcol{max-width:min(calc(100% - 62px),560px)}
+}
