@@ -861,3 +861,13 @@ body.dark,.dark body{background:linear-gradient(140deg,#1b2530,#131a22 55%,#0f14
 
 .bubble .text,.bubble p{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
 .selectableText{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default;white-space:pre-wrap;word-break:break-word;background:var(--surface,#f4f6f8);border-radius:14px;padding:16px;font-size:16px;line-height:1.7;max-height:55dvh;overflow:auto}
+
+/* 2026-12-19: 会话删除按钮 / 回到最新悬浮 / 管理员后台 */
+.chatrowWrap{display:flex;align-items:center;gap:2px}
+.chatrowWrap .chatrow{flex:1;min-width:0}
+.chatrowDel{flex:none;width:40px;height:44px;display:grid;place-items:center;border-radius:10px;color:var(--muted)}
+.chatrowDel:hover,.chatrowDel:active{background:#f3d9d6;color:#aa3d34}
+.floatbtn{position:absolute;right:16px;bottom:132px;z-index:30;border-radius:999px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.28);font-size:14px}
+@media (max-width:720px),(max-width:920px) and (max-height:500px) and (pointer:coarse){
+  .floatbtn{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));margin:0;align-self:auto}
+}

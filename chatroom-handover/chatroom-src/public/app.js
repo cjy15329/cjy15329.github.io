@@ -13,7 +13,8 @@ let deviceRetention=0; // 服务器按设备强制保留天数（>0 时本机设
 const withinRetention=m=>!retentionDays||m.time>=Date.now()-retentionDays*86400000;
 const dateFormat=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'});
 const clockFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-const dateKey=t=>dateFormat.format(t),clock=t=>clockFormat.format(t);
+const clockSecFormat=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const dateKey=t=>dateFormat.format(t),clock=t=>clockFormat.format(t),clockSec=t=>clockSecFormat.format(t);
 function dateLabel(t){const d=dateKey(t);return d===dateKey(Date.now())?'今天':d===dateKey(Date.now()-86400000)?'昨天':Number(d.slice(5,7))+'月'+Number(d.slice(8))+'日'}
 const previewTime=t=>dateLabel(t)==='今天'?clock(t):dateLabel(t)==='昨天'?'昨天 '+clock(t):dateLabel(t);
 const ib=(act,g,label)=>'<button type="button" class="iconbtn" data-do="'+act+'" title="'+E(label)+'" aria-label="'+E(label)+'">'+icon(g)+'</button>';
@@ -70,7 +71,7 @@ function applySettings(){
   if(accent)body.setProperty('--accent',accent[mode]);else body.removeProperty('--accent');
 updateAnswerModeBtn();
 }
-/* 回答模式：默认图表；点输入框旁的按钮切换为文字。模式随消息以 [回答模式：图表/文字] 标记发出，AI 两边都能看到。 */
+/* 回答模式：默认图表；点输入框旁的按钮切换为文字。模式随消息以（图）/（文）标记发出，AI 两边都能看到。 */
 const answerMode=()=>settings.answerMode==='text'?'text':'chart';
 function updateAnswerModeBtn(){
 const b=document.querySelector('[data-do="answerMode"]');if(!b)return;
@@ -159,12 +160,13 @@ function renderList(force=false){
   $('tabs').innerHTML=[['all','全部'],['unread','未读'],['group','群聊'],['dm','私聊']].map(([k,v])=>'<button data-do="tab" data-name="'+k+'" class="'+(filter===k?'active':'')+'" aria-pressed="'+(filter===k)+'">'+v+'</button>').join('');
   const visible=data.filter(({to,last,n,pref,draft})=>!(filter==='group'&&to&&to!=='__codex__'&&to!=='__shared__'||filter==='dm'&&(!to||to==='__codex__'||to==='__shared__')||filter==='unread'&&!n&&!pref.unread)
     && (!q||[labelRoom(to),preview(last),draft].some(value=>value.toLowerCase().includes(q))));
-  const row=({to,last,n,pref,draft})=>'<button class="chatrow'+((to==='__codex__'?!room&&viewSid===cx?.id:to==='__shared__'?!room&&viewSid===sharedTopic()?.id:room===to&&!(to===''&&(viewSid===cx?.id||viewSid===sharedTopic()?.id)))?' active':'')+'" '+(to==='__codex__'?'data-do="gtopic" data-id="'+cx.id+'"':to==='__shared__'?'data-do="gtopic" data-id="'+sharedTopic().id+'"':'data-do="room" data-name="'+E(to)+'"')+'>'+roomAvatar(to)
+  const row=({to,last,n,pref,draft})=>'<div class="chatrowWrap"><button class="chatrow'+((to==='__codex__'?!room&&viewSid===cx?.id:to==='__shared__'?!room&&viewSid===sharedTopic()?.id:room===to&&!(to===''&&(viewSid===cx?.id||viewSid===sharedTopic()?.id)))?' active':'')+'" '+(to==='__codex__'?'data-do="gtopic" data-id="'+cx.id+'"':to==='__shared__'?'data-do="gtopic" data-id="'+sharedTopic().id+'"':'data-do="room" data-name="'+E(to)+'"')+'>'+roomAvatar(to)
     +'<span class="rowmain"><span class="rowtop"><strong>'+E(labelRoom(to))+'</strong>'
     +(last?'<time>'+previewTime(last.time)+'</time>':'')+'</span><span class="previewtext">'
     +(draft?'<span class="chat-draft">草稿</span> '+E(draft):E(preview(last)))+'</span></span>'
     +(pref.mute?'<span class="chat-preference" aria-label="已静音">'+icon('bell',13)+'</span>':'')
-    +(n?'<span class="count" aria-label="'+n+' 条未读">'+n+'</span>':pref.unread?'<span class="count" aria-label="标为未读">•</span>':'')+'</button>';
+    +(n?'<span class="count" aria-label="'+n+' 条未读">'+n+'</span>':pref.unread?'<span class="count" aria-label="标为未读">•</span>':'')+'</button>'
+    +(to&&to!=='__codex__'&&to!=='__shared__'&&me==='我'?'<button type="button" class="chatrowDel" data-do="delConvAsk" data-name="'+E(to)+'" aria-label="删除与 '+E(to)+' 的会话" title="删除会话">'+icon('trash',16)+'</button>':'')+'</div>';
   const stars=visible.filter(d=>d.pref.star),rest=visible.filter(d=>!d.pref.star);
   const section=(title,items)=>items.length?'<div class="sectionlabel">'+title+'</div>'+items.map(row).join(''):'';
   const html=section('常用会话',stars)+section('最近会话',rest);
@@ -216,7 +218,7 @@ function msgMarkup(m){
   return '<button class="avatarButton" data-do="author" data-name="'+E(m.author)+'" aria-label="'+E(m.author)+' 的操作">'+avatar(m.author,36)
     +'</button><div class="msgcol"><div class="msgmeta"><b>'+E(m.author)+'</b>'
     +(getPerson(m.author)?.avatar&&m.author!=='我'&&m.author!==me?'<span class="minitag">AI</span>':'')
-    +'<time>'+clock(m.time)+'</time>'+edited+saved+'</div><div class="bubble" '
+    +'<time>'+clockSec(m.time)+'</time>'+edited+saved+'</div><div class="bubble" '
     +(!m.temp&&(!m.recalled||me==='我')?'tabindex="0" data-do="message" data-id="'+m.id+'"':'')+'>'+body
     +'</div><div class="reactions">'+reactions+'</div><div class="readrow">'+readMarkup(m)+'</div>'
     +(m.temp?'<button class="pendingNotice" data-do="chatOutbox">打开发送箱</button>':'')
@@ -396,7 +398,7 @@ function renderComposer(){
   if(tool){
     const count=chatTools.queueLength();
     if(count)tool.dataset.queue=count;else delete tool.dataset.queue;
-    tool.setAttribute('aria-label',count?'发送工具 · '+count+' 条待发送':'发送工具');
+    tool.setAttribute('aria-label',count?'上传图片/视频/文件 · '+count+' 条待发送':'上传图片/视频/文件');
   }
 }
 const newId=()=>crypto.randomUUID?.()||[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -419,7 +421,7 @@ async function sendMessage(){
     finally{if(generation===epoch){d.saving=false;if(key===chatTools.scope())refreshDraft()}}
     return;
   }
-  const tagged=text?text+'\n[回答模式：'+(answerMode()==='chart'?'图表':'文字')+']':text;
+  const tagged=text?text+'（'+(answerMode()==='chart'?'图':'文')+'）':text;
  if(!chatTools.enqueue({clientId:newId(),text:tagged,files,to,sid,replyToId}))return;
   Object.assign(d,{text:'',files:[],reply:null});
   chatTools.storeDraft(key,'');
@@ -520,7 +522,7 @@ async function init(){
   for(const i of document.querySelectorAll('[data-icon]'))i.innerHTML=icon(i.dataset.icon);
   $('toolrow').innerHTML='<div class="toolrow">'+ib('attach','clip','添加附件')+ib('tag','at','提及成员')+ib('emojis','smile','添加表情')+ib('record','mic','录音')
 +'<button type="button" class="iconbtn answerModeBtn" data-do="answerMode" aria-pressed="true"></button>'
-+'<button type="button" class="iconbtn composeMore" data-do="chatComposer" aria-label="发送工具">'+icon('plus')+'</button></div>';
++'<button type="button" class="iconbtn composeMore" data-do="attach" aria-label="上传图片/视频/文件" title="上传图片/视频/文件（长按打开发送工具）">'+icon('plus')+'</button></div>';
 updateAnswerModeBtn();
   chatTools.listen();
   window.addEventListener('popstate',event=>{
@@ -543,6 +545,7 @@ updateAnswerModeBtn();
     if(e.key==='Enter'&&!e.shiftKey&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();if(items.length)items[mentionIndex].click();else sendMessage()}
   });
   $('stream').addEventListener('scroll',()=>{showJump();scheduleRead()},{passive:true});$('fileInput').addEventListener('change',()=>{uploadFiles($('fileInput').files);$('fileInput').value=''});
+  {const plus=$('toolrow').querySelector('.composeMore');let pt,long=false;plus.addEventListener('pointerdown',()=>{long=false;pt=setTimeout(()=>{long=true;const h=document.createElement('button');h.dataset.do='chatComposer';h.hidden=true;document.body.append(h);h.click();h.remove()},550)});for(const ev of['pointerup','pointercancel','pointerleave'])plus.addEventListener(ev,()=>clearTimeout(pt));plus.addEventListener('click',e=>{if(long){e.preventDefault();e.stopPropagation();long=false}},true)}
   $('jumpNew').onclick=()=>{$('stream').scrollTop=$('stream').scrollHeight;scheduleRead()};$('stream').addEventListener('click',e=>{const av=e.target.closest('.avatar');if(!av||room||e.target.closest('.avatarButton'))return;const node=e.target.closest('[data-mid]');if(!node)return;const m=messageById(node.dataset.mid);if(!m||m.system||m.author===me)return;const d=$('draft'),tag='@'+m.author;if(!d.value.includes(tag)){d.value=(d.value?d.value.replace(/\s+$/,'')+' ':'')+tag+' ';d.dispatchEvent(new Event('input'))}d.focus()});$('send').onclick=sendMessage;$('account').onclick=()=>profile(me);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){clearInterval(notifyTimer);poll();scheduleRead()}});
   // 下载不跳页：拦下所有带 download 的链接，先把文件取回来，再走系统分享（存照片/文件）或新开页，房间页面始终留着。
