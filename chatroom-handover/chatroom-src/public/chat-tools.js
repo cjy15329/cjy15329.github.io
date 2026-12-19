@@ -204,6 +204,7 @@ const chatTools = (() => {
       + bt('chatMute', 'bell', pref.mute ? '恢复会话提醒' : '静音此会话')
       + bt('chatMarkUnread', 'chat', '标为未读')
       + bt('wsExport', 'download', '导出本会话')
+      + (room && me === '我' ? bt('delConvAsk', 'trash', '删除会话', 'data-name="' + E(room) + '"') : '')
       + '</div>');
   }
 
