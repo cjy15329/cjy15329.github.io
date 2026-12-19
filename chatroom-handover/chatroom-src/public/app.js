@@ -135,6 +135,7 @@ function renderHead(){
   const m=messageById(pins[room?channel(room):'group:'+(viewSid??gsessions.current)]??pins[channel(room)]);
   $('pin').innerHTML=m&&(!m.recalled)&&(room||(m.sid||1)===(viewSid??gsessions.current))?'<button class="pinBar" data-do="locate" data-id="'+m.id+'">'+icon('pin',15)+'<b>置顶消息</b><span>'+E(preview(m))+'</span>'+icon('right',14)+'</button>':'';
   $('account').innerHTML=avatar(me,34);
+  const delBtn=$('delConvHead');if(delBtn){const show=Boolean(room)&&me==='我';delBtn.hidden=!show;if(show)delBtn.dataset.name=room}
 }
 let listSignature='',sideSignature='',streamSignature='';
 function renderList(force=false){

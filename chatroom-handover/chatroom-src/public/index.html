@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#2c3e49">
   <title>Muse Chat · 协作聊天室</title>
   <link rel="icon" href="art/muse.svg">
-  <link rel="stylesheet" href="style.css?v=20261219-read1">
+  <link rel="stylesheet" href="style.css?v=20261219-delhead1">
   <script defer src="icons.js?v=20261202-mobile1"></script>
-  <script defer src="app.js?v=20261219-read1"></script>
+  <script defer src="app.js?v=20261219-delhead1"></script>
   <script defer src="chat-tools.js?v=20261202-mobile1"></script>
   <script defer src="workspace-tools.js?v=20261202-mobile1"></script>
-  <script defer src="panels.js?v=20261219-read1"></script>
+  <script defer src="panels.js?v=20261219-delhead1"></script>
 </head>
 <body class="listMode">
   <header class="global">
@@ -43,6 +43,7 @@
         <div id="roomIcon"></div>
         <div class="roomtext"><h2 id="roomTitle">工作室群聊</h2><small id="roomSub"></small></div>
         <div class="chattools">
+          <button id="delConvHead" class="delConvHead" type="button" data-do="delConvAsk" hidden>删除会话</button>
           <span id="ping" class="ping" aria-label="网络延迟"></span>
           <button class="iconbtn" type="button" data-do="gsessions" aria-label="群话题"><span data-icon="list"></span></button>
           <button class="iconbtn" type="button" data-do="search" aria-label="搜索消息"><span data-icon="search"></span></button>
