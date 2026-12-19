@@ -884,3 +884,36 @@ body.dark,.dark body{background:linear-gradient(140deg,#1b2530,#131a22 55%,#0f14
   .message .avatarButton .avatar{--av:54px!important}
   .msgcol{max-width:min(calc(100% - 62px),560px)}
 }
+
+/* 2026-12-19: 列表行颜色修复——未点击所有行同色，点击按压才加深；
+   hover 仅限鼠标设备，触摸禁用 hover 防粘滞深色；选中只留浅底+左指示条 */
+.chatrow{
+  background:transparent;
+  border-left:3px solid transparent;
+  -webkit-tap-highlight-color:transparent;
+  transition:background-color 120ms ease;
+  contain:layout style;
+  content-visibility:auto;
+  contain-intrinsic-size:auto 70px;
+}
+.chatrow:hover{background:transparent}
+.chatrow.active{
+  background:rgba(31,90,140,.06);
+  border-color:transparent;
+  border-left-color:var(--accent);
+}
+.dark .chatrow.active{background:rgba(120,180,215,.08)}
+.chatrow:active{filter:none;background:rgba(31,90,140,.16)}
+.dark .chatrow:active{background:rgba(120,180,215,.20)}
+.chatrow:focus{outline:none}
+.chatrow:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+@media (hover:hover) and (pointer:fine){
+  .chatrow:hover{background:rgba(31,90,140,.07)}
+  .dark .chatrow:hover{background:rgba(120,180,215,.10)}
+  .chatrow.active:hover{background:rgba(31,90,140,.10)}
+}
+@media (hover:none){
+  .chatrow:hover,.memberRow:hover,.fileRow:hover,.taskMini:hover{background:transparent}
+  .chatrow.active:hover{background:rgba(31,90,140,.06)}
+}
+#conversations{will-change:scroll-position;-webkit-overflow-scrolling:touch}

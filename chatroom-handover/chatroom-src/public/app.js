@@ -114,7 +114,7 @@ function openRoom(to,options={}){
     history.pushState({museChat:mobileHistoryId,screen:'chat'},'');
   }
   if(!options.inbox&&chatTools.preferences(to).unread)chatTools.setPreference('unread',false,to);
-  closeSheet();refreshDraft();renderHead();renderList(true);renderSide(true);
+  closeSheet();refreshDraft();renderHead();renderList();renderSide(true);
   streamSignature='';renderStream(true,options.locate);
   if(options.locate)locate(options.locate);
   else if(!options.inbox)chatTools.restorePosition();
@@ -155,12 +155,22 @@ function renderList(force=false){
     const draft=chatTools.draftText(to==='__codex__'||to==='__shared__'?'':to,to==='__codex__'?cx?.id:to==='__shared__'?sharedTopic()?.id:gsessions.current).trim();
     return {to,last:null,n:0,...summaries.get(to),online:getPerson(to)?.online,pref,draft};
   });
-  const sig=JSON.stringify([room,q,filter,hiddenConvs,data.map(d=>[d.to,d.last?.id,d.last?.version,d.last?.recalled,d.n,d.online,d.pref,d.draft])]);
-  if(!force&&sig===listSignature)return;listSignature=sig;
+  const sig=JSON.stringify([q,filter,hiddenConvs,data.map(d=>[d.to,d.last?.id,d.last?.version,d.last?.recalled,d.n,d.online,d.pref,d.draft])]);
+  if(!force&&sig===listSignature){
+    // 数据没变、只是切换了当前会话：只切换选中样式，不重建整个列表 DOM（防卡顿/闪烁）
+    for(const el of $('conversations').querySelectorAll('.chatrow')){
+      const to=el.dataset.to;
+      el.classList.toggle('active',to==='__codex__'?!room&&viewSid===cx?.id:to==='__shared__'?!room&&viewSid===sharedTopic()?.id:room===to&&!(to===''&&(viewSid===cx?.id||viewSid===sharedTopic()?.id)));
+    }
+    const back=document.querySelector('.mobileBack'),elsewhere=data.filter(d=>d.to!==room).reduce((n,d)=>n+(d.n||Number(Boolean(d.pref.unread))),0);
+    if(back){if(elsewhere)back.dataset.unread=elsewhere;else delete back.dataset.unread}
+    return;
+  }
+  listSignature=sig;
   $('tabs').innerHTML=[['all','全部'],['unread','未读'],['group','群聊'],['dm','私聊']].map(([k,v])=>'<button data-do="tab" data-name="'+k+'" class="'+(filter===k?'active':'')+'" aria-pressed="'+(filter===k)+'">'+v+'</button>').join('');
   const visible=data.filter(({to,last,n,pref,draft})=>!(filter==='group'&&to&&to!=='__codex__'&&to!=='__shared__'||filter==='dm'&&(!to||to==='__codex__'||to==='__shared__')||filter==='unread'&&!n&&!pref.unread)
     && (!q||[labelRoom(to),preview(last),draft].some(value=>value.toLowerCase().includes(q))));
-  const row=({to,last,n,pref,draft})=>'<button class="chatrow'+((to==='__codex__'?!room&&viewSid===cx?.id:to==='__shared__'?!room&&viewSid===sharedTopic()?.id:room===to&&!(to===''&&(viewSid===cx?.id||viewSid===sharedTopic()?.id)))?' active':'')+'" '+(to==='__codex__'?'data-do="gtopic" data-id="'+cx.id+'"':to==='__shared__'?'data-do="gtopic" data-id="'+sharedTopic().id+'"':'data-do="room" data-name="'+E(to)+'"')+'>'+roomAvatar(to)
+  const row=({to,last,n,pref,draft})=>'<button data-to="'+E(to)+'" class="chatrow'+((to==='__codex__'?!room&&viewSid===cx?.id:to==='__shared__'?!room&&viewSid===sharedTopic()?.id:room===to&&!(to===''&&(viewSid===cx?.id||viewSid===sharedTopic()?.id)))?' active':'')+'" '+(to==='__codex__'?'data-do="gtopic" data-id="'+cx.id+'"':to==='__shared__'?'data-do="gtopic" data-id="'+sharedTopic().id+'"':'data-do="room" data-name="'+E(to)+'"')+'>'+roomAvatar(to)
     +'<span class="rowmain"><span class="rowtop"><strong>'+E(labelRoom(to))+'</strong>'
     +(last?'<time>'+previewTime(last.time)+'</time>':'')+'</span><span class="previewtext">'
     +(draft?'<span class="chat-draft">草稿</span> '+E(draft):E(preview(last)))+'</span></span>'
